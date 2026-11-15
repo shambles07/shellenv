@@ -58,6 +58,12 @@ alias vmuxl='vim ~/.tmux.conf.local'
 # TMUX ALIASES
 alias tso='tmux source-file'
 alias tmuxtheme='$SHELLENV/tmux/tmux-colors'
+# SYSTEMD ALIASES (extends the omz systemd plugin)
+if (( $+commands[systemctl] )); then
+	alias sc-daemon-reload='sudo systemctl daemon-reload'
+	alias sc-reload-or-restart='sudo systemctl reload-or-restart'
+	alias sc-ror='sudo systemctl reload-or-restart'
+fi
 # GLOBAL
 alias -g RNS='| sort -nr'
 alias -g VLA=/var/log/asterisk/full
