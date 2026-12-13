@@ -2,7 +2,21 @@
 
 zsh / oh-my-zsh, tmux (Oh my tmux!) and vim configuration.
 
+See [docs/overview.md](docs/overview.md) for the full guide: setup options,
+every bundled submodule, and the features (plugins, aliases, functions, key
+bindings) it provides.
+
 ## Install
+
+On a new system, install the latest release (packages, download, links, and an
+offer to switch the login shell to zsh):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/shambles07/shellenv/main/deploy.sh | sh
+```
+
+Rerun `~/shellenv/deploy.sh` to update; `--help` lists the options. To work on
+shellenv itself, use a git checkout instead:
 
 ```sh
 git clone --recurse-submodules <url> ~/shellenv
@@ -22,7 +36,7 @@ straight from the repo. Anything already at one of these paths is renamed to
 | `~/.tmux.conf.local`| `.tmux.conf.local`                       |
 | `~/.inputrc`        | `.inputrc`                               |
 
-### From a release
+### From a release, by hand
 
 Every release attaches `shellenv.tar.gz` (submodules included, no `.git`) and
 its `.sha256`. The newest release is always at the same URL:
