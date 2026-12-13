@@ -22,6 +22,23 @@ straight from the repo. Anything already at one of these paths is renamed to
 | `~/.tmux.conf.local`| `.tmux.conf.local`                       |
 | `~/.inputrc`        | `.inputrc`                               |
 
+### From a release
+
+Every release attaches `shellenv.tar.gz` (submodules included, no `.git`) and
+its `.sha256`. The newest release is always at the same URL:
+
+```sh
+curl -fsSL -o shellenv.tar.gz \
+    https://github.com/shambles07/shellenv/releases/latest/download/shellenv.tar.gz
+tar -xzf shellenv.tar.gz -C ~        # unpacks into ~/shellenv
+~/shellenv/install.sh
+```
+
+A specific version is at `.../releases/download/<version>/shellenv.tar.gz`, and
+`~/shellenv/VERSION` records which release is installed. Without `.git`,
+`install.sh` skips the submodule update; update by unpacking a newer release
+over the old one.
+
 ## Layout
 
 Third-party code is pulled in as git submodules and never edited in place;
@@ -65,6 +82,31 @@ If a local `upload.sh` exists (git-ignored, not included in the archive),
 set -eu
 scp "$1" user@host:/path/
 ```
+
+## Changelog and releases
+
+Changes are tracked with [changie](https://changie.dev) and collected in
+`CHANGELOG.md`.
+
+1. With each change, add a fragment: `changie new` (pick a kind, write one line).
+   Fragments go to `.changes/unreleased/`; commit them with the change.
+2. To cut a release:
+
+   ```sh
+   changie batch auto      # or an explicit version, e.g. changie batch v0.2.0
+   changie merge           # regenerate CHANGELOG.md
+   git add .changes CHANGELOG.md && git commit -m "Release $(changie latest)"
+   ```
+
+3. Merge/push to `main`. The `Release` workflow
+   (`.github/workflows/release.yml`) sees a changie version with no tag yet, builds
+   the tarball with `scripts/build-release.sh`, tags the commit and publishes a
+   GitHub release (notes from `.changes/<version>.md`), marked as latest. Pushes
+   that don't add a new version do nothing; it can also be run by hand from the
+   Actions tab.
+
+`scripts/build-release.sh <version> [outdir]` builds the same tarball locally
+(into `dist/`, git-ignored) after `git submodule update --init --recursive`.
 
 ## Updating
 
