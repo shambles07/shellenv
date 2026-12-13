@@ -3,3 +3,4 @@
 .vim/bundle/.vundle/
 upload.sh
 archives/
+dist/

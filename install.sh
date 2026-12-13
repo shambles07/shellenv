@@ -16,8 +16,13 @@ set -eu
 SHELLENV=$(cd "$(dirname "$0")" && pwd)
 STAMP=$(date +%Y%m%d_%H%M%S)
 
-echo "==> updating submodules"
-git -C "$SHELLENV" submodule update --init --recursive
+# a git checkout needs its submodules; an unpacked release already has them
+if [ -e "$SHELLENV/.git" ]; then
+    echo "==> updating submodules"
+    git -C "$SHELLENV" submodule update --init --recursive
+elif [ -f "$SHELLENV/VERSION" ]; then
+    echo "==> installing release $(cat "$SHELLENV/VERSION")"
+fi
 
 echo "==> linking dotfiles into $HOME"
 for pair in \

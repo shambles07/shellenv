@@ -1,0 +1,73 @@
+# Publish a GitHub release whenever main gains a changie version that has no
+# tag yet (i.e. after `changie batch` + `changie merge` land on main).
+#
+# The tarball is always attached under the same name, so the newest release
+# is always at:
+#   https://github.com/shambles07/shellenv/releases/latest/download/shellenv.tar.gz
+name: Release
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - .changes/v*.md
+            - CHANGELOG.md
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+concurrency:
+    group: release
+    cancel-in-progress: false
+
+jobs:
+    release:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  submodules: recursive
+                  fetch-depth: 0
+
+            - name: Find latest changie version
+              id: changie
+              uses: miniscruff/changie-action@v2
+              with:
+                  args: latest
+
+            - name: Check whether it is already released
+              id: check
+              env:
+                  VERSION: ${{ steps.changie.outputs.output }}
+              run: |
+                  VERSION=$(printf '%s' "$VERSION" | tr -d '[:space:]')
+                  if [ -z "$VERSION" ]; then
+                      echo "::error::changie reported no version"
+                      exit 1
+                  fi
+                  echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+                  if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+                      echo "$VERSION is already tagged; nothing to release"
+                      echo "release=false" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "release=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Build tarball
+              if: steps.check.outputs.release == 'true'
+              run: scripts/build-release.sh "${{ steps.check.outputs.version }}" dist
+
+            - name: Create release
+              if: steps.check.outputs.release == 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ steps.check.outputs.version }}
+              run: |
+                  gh release create "$VERSION" \
+                      dist/shellenv.tar.gz \
+                      dist/shellenv.tar.gz.sha256 \
+                      --target "$GITHUB_SHA" \
+                      --title "$VERSION" \
+                      --notes-file ".changes/$VERSION.md" \
+                      --latest
