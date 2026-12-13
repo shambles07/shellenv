@@ -1,0 +1,3 @@
+kind: Added
+body: 'deploy.sh installs or updates shellenv from the latest (or a given) release: installs packages, verifies the download, links dotfiles and offers to switch the login shell to zsh'
+time: 2026-12-13T22:53:54.212901524Z
